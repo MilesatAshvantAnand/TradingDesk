@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TradingDesk Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0d0f; --surface: #141416; --surface2: #1c1c20;
+  --border: rgba(255,255,255,0.07); --text: #e8e8ea;
+  --muted: #6b6b72; --accent: #00d4a8; --red: #ff4d4f;
+  --gold: #f5a623; --blue: #4a9eff;
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-ui: 'Inter', sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font-ui);font-size:14px;min-height:100vh}
+.layout{display:grid;grid-template-columns:220px 1fr;grid-template-rows:52px 1fr;min-height:100vh}
+.topbar{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:0 24px;background:var(--surface);border-bottom:1px solid var(--border)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;color:var(--text)}
+.logo svg{color:var(--accent)}
+.badge{font-size:10px;padding:2px 8px;border-radius:99px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.badge-paper{background:rgba(245,166,35,.12);color:var(--gold)}
+.badge-live{background:rgba(0,212,168,.12);color:var(--accent)}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:16px}
+.equity-display{font-family:var(--font-mono);font-size:13px;color:var(--text)}
+.pnl-pos{color:var(--accent)} .pnl-neg{color:var(--red)}
+.btn{padding:6px 14px;border-radius:6px;border:none;cursor:pointer;font-size:13px;font-weight:500;transition:opacity .15s}
+.btn-danger{background:rgba(255,77,79,.15);color:var(--red);border:1px solid rgba(255,77,79,.25)}
+.btn-danger:hover{background:rgba(255,77,79,.25)}
+.sidebar{background:var(--surface);border-right:1px solid var(--border);padding:16px 0}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 20px;cursor:pointer;color:var(--muted);font-size:13px;border-left:2px solid transparent;transition:all .15s}
+.nav-item:hover,.nav-item.active{color:var(--text);background:rgba(255,255,255,.04);border-left-color:var(--accent)}
+.nav-item svg{flex-shrink:0}
+.main{padding:20px 24px;overflow-y:auto;background:var(--bg)}
+.section{display:none}.section.active{display:block}
+.section-title{font-size:16px;font-weight:600;margin-bottom:16px;color:var(--text)}
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:20px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px}
+.kpi-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.kpi-value{font-family:var(--font-mono);font-size:20px;font-weight:600;font-variant-numeric:tabular-nums lining-nums}
+.prices-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-bottom:20px}
+.price-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center}
+.price-sym{font-weight:600;font-size:13px}
+.price-val{font-family:var(--font-mono);font-size:15px;font-variant-numeric:tabular-nums lining-nums;color:var(--accent)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:8px 12px;color:var(--muted);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--border)}
+td{padding:9px 12px;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:none}
+.tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.tag-buy{background:rgba(0,212,168,.12);color:var(--accent)}
+.tag-sell{background:rgba(255,77,79,.12);color:var(--red)}
+.tag-pos{background:rgba(0,212,168,.12);color:var(--accent)}
+.tag-neg{background:rgba(255,77,79,.12);color:var(--red)}
+.tag-neu{background:rgba(107,107,114,.12);color:var(--muted)}
+.news-list{display:flex;flex-direction:column;gap:10px}
+.news-item{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px}
+.news-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:6px}
+.news-symbols{display:flex;gap:4px;flex-wrap:wrap}
+.news-sym{font-size:10px;padding:2px 6px;border-radius:4px;background:rgba(74,158,255,.1);color:var(--blue);font-weight:600}
+.news-headline{font-size:13px;line-height:1.5;margin-bottom:4px;color:var(--text)}
+.news-meta{font-size:11px;color:var(--muted)}
+.status-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
+.dot-live{background:var(--accent);box-shadow:0 0 6px var(--accent)}
+.dot-dead{background:var(--red)}
+#wsStatus{font-size:12px;color:var(--muted);display:flex;align-items:center}
+</style>
+</head>
+<body>
+<div class="layout">
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="logo">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+      TradingDesk
+    </div>
+    <span id="modeBadge" class="badge badge-paper">Paper</span>
+    <div id="wsStatus"><span class="status-dot dot-dead" id="wsDot"></span>Disconnected</div>
+    <div class="topbar-right">
+      <div class="equity-display">Equity: <strong id="equityVal">—</strong> &nbsp; P&L: <span id="pnlVal">—</span></div>
+      <button class="btn btn-danger" onclick="emergencyStop()">⛔ Cancel All</button>
+    </div>
+  </header>
+
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="nav-item active" onclick="nav('overview')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Overview
+    </div>
+    <div class="nav-item" onclick="nav('signals')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      Signals
+    </div>
+    <div class="nav-item" onclick="nav('orders')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      Orders
+    </div>
+    <div class="nav-item" onclick="nav('news')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 0-2 2zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/></svg>
+      News Feed
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <main class="main">
+    <!-- Overview -->
+    <div id="sec-overview" class="section active">
+      <div class="section-title">Portfolio Overview</div>
+      <div class="kpi-row">
+        <div class="kpi"><div class="kpi-label">Equity</div><div class="kpi-value" id="kpi-equity">—</div></div>
+        <div class="kpi"><div class="kpi-label">Buying Power</div><div class="kpi-value" id="kpi-bp">—</div></div>
+        <div class="kpi"><div class="kpi-label">Day P&L</div><div class="kpi-value" id="kpi-pnl">—</div></div>
+        <div class="kpi"><div class="kpi-label">Open Orders</div><div class="kpi-value" id="kpi-orders">0</div></div>
+        <div class="kpi"><div class="kpi-label">Signals Today</div><div class="kpi-value" id="kpi-signals">0</div></div>
+      </div>
+      <div class="section-title">Live Prices</div>
+      <div class="prices-grid" id="pricesGrid"></div>
+    </div>
+
+    <!-- Signals -->
+    <div id="sec-signals" class="section">
+      <div class="section-title">Trade Signals</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Time</th><th>Symbol</th><th>Action</th><th>Sentiment</th><th>Score</th><th>Entry</th><th>Stop Loss</th><th>Take Profit</th><th>Trigger</th></tr></thead>
+          <tbody id="signalsTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Orders -->
+    <div id="sec-orders" class="section">
+      <div class="section-title">Open Orders</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Order ID</th><th>Symbol</th><th>Side</th><th>Qty</th><th>Status</th><th>Stop Loss</th><th>Take Profit</th></tr></thead>
+          <tbody id="ordersTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- News -->
+    <div id="sec-news" class="section">
+      <div class="section-title">News Feed</div>
+      <div class="news-list" id="newsList"></div>
+    </div>
+  </main>
+</div>
+
+<script>
+const fmt = n => n == null ? '—' : (typeof n === 'number' ? n.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}) : n);
+const fmtPct = n => n == null ? '—' : (n > 0 ? '+' : '') + n.toFixed(2);
+const ts = s => new Date(s).toLocaleTimeString();
+
+function nav(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+async function loadAccount() {
+  try {
+    const r = await fetch('/api/account');
+    const d = await r.json();
+    if (d.error) return;
+    document.getElementById('equityVal').textContent = '$' + fmt(d.equity);
+    const pnlEl = document.getElementById('pnlVal');
+    pnlEl.textContent = (d.pnl >= 0 ? '+$' : '-$') + fmt(Math.abs(d.pnl));
+    pnlEl.className = d.pnl >= 0 ? 'pnl-pos' : 'pnl-neg';
+    document.getElementById('kpi-equity').textContent = '$' + fmt(d.equity);
+    document.getElementById('kpi-bp').textContent = '$' + fmt(d.buying_power);
+    const kpnl = document.getElementById('kpi-pnl');
+    kpnl.textContent = (d.pnl >= 0 ? '+' : '') + '$' + fmt(Math.abs(d.pnl));
+    kpnl.style.color = d.pnl >= 0 ? 'var(--accent)' : 'var(--red)';
+    if (!d.paper) { document.getElementById('modeBadge').textContent = 'Live'; document.getElementById('modeBadge').className = 'badge badge-live'; }
+  } catch(e) {}
+}
+
+async function loadNews() {
+  const r = await fetch('/api/news?limit=30');
+  const d = await r.json();
+  const list = document.getElementById('newsList');
+  list.innerHTML = d.news.map(n => `
+    <div class="news-item">
+      <div class="news-head">
+        <div class="news-symbols">${(n.symbols||[]).map(s=>`<span class="news-sym">${s}</span>`).join('')}</div>
+      </div>
+      <div class="news-headline">${n.headline}</div>
+      <div class="news-meta">${ts(n.timestamp)}</div>
+    </div>`).join('');
+}
+
+function updateFromWS(data) {
+  // Prices
+  const grid = document.getElementById('pricesGrid');
+  const prices = data.prices || {};
+  grid.innerHTML = Object.entries(prices).map(([sym, p]) =>
+    `<div class="price-card"><span class="price-sym">${sym}</span><span class="price-val">$${fmt(p)}</span></div>`
+  ).join('');
+
+  // Signals
+  const sigs = data.signals || [];
+  document.getElementById('kpi-signals').textContent = sigs.length;
+  document.getElementById('signalsTbody').innerHTML = sigs.map(s => `
+    <tr>
+      <td>${ts(s.timestamp)}</td>
+      <td><strong>${s.symbol}</strong></td>
+      <td><span class="tag tag-${s.action}">${s.action.toUpperCase()}</span></td>
+      <td><span class="tag tag-${s.sentiment==='positive'?'pos':s.sentiment==='negative'?'neg':'neu'}">${s.sentiment}</span></td>
+      <td>${(s.score*100).toFixed(1)}%</td>
+      <td>$${fmt(s.price)}</td>
+      <td style="color:var(--red)">$${fmt(s.stop_loss)}</td>
+      <td style="color:var(--accent)">$${fmt(s.take_profit)}</td>
+      <td style="max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${s.news_headline}">${s.news_headline?.substring(0,60)}…</td>
+    </tr>`).join('');
+
+  // Orders
+  const ords = data.orders || [];
+  document.getElementById('kpi-orders').textContent = ords.length;
+  document.getElementById('ordersTbody').innerHTML = ords.map(o => `
+    <tr>
+      <td style="font-family:var(--font-mono);font-size:11px">${o.id?.substring(0,8)}…</td>
+      <td><strong>${o.symbol}</strong></td>
+      <td><span class="tag tag-${o.side}">${o.side?.toUpperCase()}</span></td>
+      <td>${o.qty}</td>
+      <td>${o.status}</td>
+      <td style="color:var(--red)">$${fmt(o.stop_loss)}</td>
+      <td style="color:var(--accent)">$${fmt(o.take_profit)}</td>
+    </tr>`).join('');
+}
+
+async function emergencyStop() {
+  if (!confirm('Cancel ALL open orders?')) return;
+  await fetch('/api/cancel', {method:'POST'});
+  alert('All orders cancelled.');
+}
+
+// WebSocket
+function connectWS() {
+  const ws = new WebSocket(`ws://${location.host}/ws`);
+  ws.onopen = () => {
+    document.getElementById('wsDot').className = 'status-dot dot-live';
+    document.getElementById('wsStatus').lastChild.textContent = ' Live';
+  };
+  ws.onmessage = e => updateFromWS(JSON.parse(e.data));
+  ws.onclose = () => {
+    document.getElementById('wsDot').className = 'status-dot dot-dead';
+    document.getElementById('wsStatus').lastChild.textContent = ' Reconnecting…';
+    setTimeout(connectWS, 3000);
+  };
+}
+
+loadAccount();
+loadNews();
+connectWS();
+setInterval(loadAccount, 15000);
+setInterval(loadNews, 10000);
+</script>
+</body>
+</html>
